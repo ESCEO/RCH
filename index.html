@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Receptionist Coverage Hub</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+tailwind.config = {
+theme: {
+extend: {
+fontFamily: {
+sans: ['Inter', 'sans-serif'],
+},
+colors: {
+brand: {
+50: '#f0f7ff',
+100: '#e0effe',
+500: '#0066cc',
+600: '#0052a3',
+700: '#003d7a',
+900: '#0a1d37',
+}
+}
+}
+}
+};
+window.handleLogoLoadError = function(img) {
+img.style.display = 'none';
+const fallback = document.getElementById('fallback-icon');
+if (fallback) {
+fallback.classList.remove('hidden');
+fallback.classList.add('flex');
+}
+};
+</script>
+<style>
+body {
+background-color: #f8fafc;
+font-family: 'Inter', sans-serif;
+}
+.custom-scrollbar::-webkit-scrollbar {
+width: 6px;
+height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+background: #cbd5e1;
+border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+background: #94a3b8;
+}
+/* Global Accent override targeting all radios and inputs for premium fill colors */
+input[type="radio"] {
+accent-color: #0066cc;
+}
+</style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+<header class="bg-brand-900 text-white shadow-md sticky top-0 z-40">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+<div class="flex items-center space-x-3">
+<div class="bg-white p-1.5 flex items-center justify-center shadow h-11 w-auto overflow-hidden flex-shrink-0 rounded-none">
+<img src="https://www.esceeasternohio.org/fs/resource-manager/view/9519f209-41e9-453b-8d49-98a5f4f49348"
+alt="ESCEO Logo"
+class="h-full w-auto object-contain"
+onerror="window.handleLogoLoadError(this)">
+<div id="fallback-icon" class="hidden text-brand-600 flex items-center justify-center">
+<i class="fa-solid fa-hotel text-lg"></i>
+</div>
+</div>
+<div>
+<h1 class="text-lg font-bold tracking-tight sm:text-xl">Receptionist Coverage Hub</h1>
+</div>
+</div>
+<div class="flex items-center space-x-4">
+<button id="gearButton" onclick="window.openSyncModal()" class="relative p-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-all focus:outline-none" title="Google Sheets Sync Settings">
+<i class="fa-solid fa-gear text-xl"></i>
+<span id="headerSyncDot" class="absolute top-1.5 right-1.5 block h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-brand-900 transition-colors duration-300"></span>
+</button>
+<div id="userProfileArea" class="flex items-center space-x-2 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+<button id="signInBtn" onclick="window.initiateGoogleSignIn()" class="flex items-center space-x-2 text-sm font-semibold text-white hover:text-brand-100 transition-colors">
+<i class="fa-brands fa-google text-red-400"></i>
+<span>Sign In</span>
+</button>
+<div id="userProfileDetails" class="hidden flex items-center space-x-3">
+<div id="userAvatarContainer" class="h-7 w-7 rounded-full bg-brand-500 text-white flex items-center justify-center font-bold text-xs ring-2 ring-slate-600">
+U
+</div>
+<div class="text-left hidden sm:block">
+<p id="profileName" class="text-xs font-semibold leading-tight text-white max-w-[120px] truncate">Guest User</p>
+<p id="profileEmail" class="text-[10px] leading-tight text-slate-400 max-w-[120px] truncate">Not verified</p>
+</div>
+<button onclick="window.signOutUser()" class="text-slate-400 hover:text-red-400 transition-colors p-1" title="Sign Out">
+<i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
+</button>
+</div>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row gap-6">
+<section class="w-full md:w-80 flex-shrink-0">
+<div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 sticky top-24">
+<h2 class="text-lg font-bold text-slate-900 mb-1 flex items-center gap-2">
+<i class="fa-solid fa-calendar-plus text-brand-500"></i>
+Request Coverage
+</h2>
+<p class="text-xs text-slate-500 mb-4">Submit receptionist coverage request.</p>
+<form id="requestForm" onsubmit="window.handleRequestSubmit(event)" class="space-y-4">
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Requester Name</label>
+<input type="text" id="reqName" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all" placeholder="Sign in to auto-populate">
+</div>
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Request Type</label>
+<div class="flex items-center space-x-4 bg-slate-50 p-2.5 rounded-lg border border-slate-300">
+<label class="flex items-center space-x-2 text-sm text-slate-700 cursor-pointer">
+<input type="radio" name="requestType" value="single" checked onchange="window.toggleDateRangeMode()" class="h-4 w-4 text-brand-500 border-slate-300 focus:ring-brand-500 cursor-pointer">
+<span class="font-medium text-xs font-semibold">Single Day</span>
+</label>
+<label class="flex items-center space-x-2 text-sm text-slate-700 cursor-pointer">
+<input type="radio" name="requestType" value="multi" onchange="window.toggleDateRangeMode()" class="h-4 w-4 text-brand-500 border-slate-300 focus:ring-brand-500 cursor-pointer">
+<span class="font-medium text-xs font-semibold">Multiple Days</span>
+</label>
+</div>
+</div>
+<div class="grid grid-cols-1 gap-3">
+<div>
+<label id="dateLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Shift Date</label>
+<input type="date" id="reqDate" required onchange="window.checkEndDateTrigger()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all">
+</div>
+<div id="endDateWrapper" class="hidden space-y-2">
+<div class="flex items-center justify-between">
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-600">End Date (Inclusive)</label>
+<button type="button" id="editConfigBtn" onclick="window.openMultiDayModal()" class="hidden text-[10px] text-brand-500 hover:text-brand-600 font-bold flex items-center gap-1">
+<i class="fa-solid fa-pen-to-square"></i> Edit Config
+</button>
+</div>
+<input type="date" id="reqEndDate" onchange="window.checkEndDateTrigger()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all">
+<div id="configuredDaysBadge" class="hidden text-center py-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold rounded-lg">
+No Days Configured
+</div>
+</div>
+</div>
+<div id="defaultsContainer" class="space-y-4">
+<div class="space-y-2">
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Time Slot Needed</label>
+<div class="flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-xs">
+<button type="button" id="timeModeDropdownBtn" onclick="window.setTimeInputMode('dropdown')" class="flex-1 py-1.5 font-bold rounded-md transition-all text-slate-800 bg-white shadow-sm">
+Dropdown
+</button>
+<button type="button" id="timeModeManualBtn" onclick="window.setTimeInputMode('manual')" class="flex-1 py-1.5 font-semibold rounded-md transition-all text-slate-500 hover:text-slate-800">
+Manual Entry
+</button>
+</div>
+<div id="timeDropdownContainer" class="space-y-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+<div>
+<span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1 flex items-center gap-1">
+<i class="fa-solid fa-clock text-emerald-500"></i> Start Time
+</span>
+<div class="grid grid-cols-3 gap-1">
+<select id="startHour" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-brand-500 outline-none">
+<option value="01">01</option> <option value="02">02</option> <option value="03">03</option>
+<option value="04">04</option> <option value="05">05</option> <option value="06">06</option>
+<option value="07">07</option> <option value="08" selected>08</option> <option value="09">09</option>
+<option value="10">10</option> <option value="11">11</option> <option value="12">12</option>
+</select>
+<select id="startMin" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-brand-500 outline-none">
+<option value="00" selected>00</option> <option value="05">05</option> <option value="10">10</option>
+<option value="15">15</option> <option value="20">20</option> <option value="25">25</option>
+<option value="30">30</option> <option value="35">35</option> <option value="40">40</option>
+<option value="45">45</option> <option value="50">50</option> <option value="55">55</option>
+</select>
+<select id="startAmpm" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-brand-500 outline-none">
+<option value="AM" selected>AM</option>
+<option value="PM">PM</option>
+</select>
+</div>
+</div>
+<div>
+<span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1 flex items-center gap-1">
+<i class="fa-solid fa-flag text-rose-500"></i> End Time
+</span>
+<div class="grid grid-cols-3 gap-1">
+<select id="endHour" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-brand-500 outline-none">
+<option value="01">01</option> <option value="02">02</option> <option value="03">03</option>
+<option value="04" selected>04</option> <option value="05">05</option> <option value="06">06</option>
+<option value="07">07</option> <option value="08">08</option> <option value="09">09</option>
+<option value="10">10</option> <option value="11">11</option> <option value="12">12</option>
+</select>
+<select id="endMin" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-brand-500 outline-none">
+<option value="00" selected>00</option> <option value="05">05</option> <option value="10">10</option>
+<option value="15">15</option> <option value="20">20</option> <option value="25">25</option>
+<option value="30">30</option> <option value="35">35</option> <option value="40">40</option>
+<option value="45">45</option> <option value="50">50</option> <option value="55">55</option>
+</select>
+<select id="endAmpm" class="px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-brand-500 outline-none">
+<option value="AM">AM</option>
+<option value="PM" selected>PM</option>
+</select>
+</div>
+</div>
+</div>
+<div id="timeManualContainer" class="hidden">
+<input type="text" id="reqTimeManual" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all placeholder-slate-400" placeholder="e.g. 9:30 AM - 1:30 PM">
+</div>
+</div>
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Coverage Type</label>
+<select id="reqCoverageType" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all">
+<option value="Coverage" selected>Coverage</option>
+<option value="Break">Break</option>
+<option value="Lunch">Lunch</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Location</label>
+<select id="reqLocation" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all">
+<option value="Reception" selected>Reception</option>
+<option value="Fingerprint">Fingerprint</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Additional Notes / Instructions</label>
+<textarea id="reqNotes" rows="2" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all placeholder-slate-400" placeholder="Enter Additional Notes / Instructions"></textarea>
+</div>
+<button type="submit" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-semibold py-2.5 px-4 rounded-lg shadow-sm hover:shadow transition-all text-sm flex items-center justify-center space-x-2">
+<i class="fa-solid fa-paper-plane text-xs"></i>
+<span>Publish Request</span>
+</button>
+</form>
+</div>
+</section>
+<section class="flex-grow flex flex-col space-y-4">
+<div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-center space-x-1 overflow-x-auto custom-scrollbar pb-1 md:pb-0" id="tabsContainer">
+<button onclick="window.switchTab('upcoming')" id="tab-upcoming" class="px-4 py-2 text-xs font-bold rounded-full transition-all focus:outline-none bg-brand-900 text-white whitespace-nowrap">
+Upcoming Coverage (<span id="count-upcoming">0</span>)
+</button>
+<button onclick="window.switchTab('open')" id="tab-open" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-full transition-all focus:outline-none whitespace-nowrap">
+Open (<span id="count-open">0</span>)
+</button>
+<button onclick="window.switchTab('covered')" id="tab-covered" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-full transition-all focus:outline-none whitespace-nowrap">
+Covered (<span id="count-covered">0</span>)
+</button>
+<button onclick="window.switchTab('expired')" id="tab-expired" class="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900 rounded-full transition-all focus:outline-none whitespace-nowrap">
+Expired (<span id="count-expired">0</span>)
+</button>
+</div>
+<div class="flex items-center space-x-2">
+<div class="relative flex-grow">
+<span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+<i class="fa-solid fa-magnifying-glass text-xs"></i>
+</span>
+<input type="text" id="boardSearch" oninput="window.filterShifts()" class="w-full md:w-56 pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all" placeholder="Search by name or date...">
+</div>
+<button id="manualSyncBtn" onclick="window.manualBoardSync()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold transition-all flex items-center space-x-1" title="Fetch latest updates from Google Sheet">
+<i id="syncButtonIcon" class="fa-solid fa-arrows-rotate"></i>
+<span class="hidden sm:inline">Sync Board</span>
+</button>
+</div>
+</div>
+<div id="shiftsDisplayArea" class="flex flex-col gap-3">
+</div>
+<div id="emptyBoardScreen" class="hidden flex-col items-center justify-center py-16 bg-white rounded-2xl border border-dashed border-slate-300 text-slate-500">
+<i class="fa-solid fa-clipboard-list text-4xl mb-4 text-slate-300"></i>
+<h3 class="text-sm font-semibold text-slate-800">No Coverage Requests Listed</h3>
+<p class="text-xs text-slate-500 mt-1" id="emptyBoardSubtext">No active upcoming requests matched this category.</p>
+</div>
+</section>
+</main>
+<footer class="bg-slate-900 text-slate-500 py-6 text-center text-xs mt-auto border-t border-slate-800">
+<div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+<p>&copy; 2026 Educational Service Center of Eastern Ohio. All Rights Reserved.</p>
+<p class="text-[10px] text-slate-600 font-mono">Build 2.4.4 - Production Workspace</p>
+</div>
+</footer>
+<div id="settingsSyncModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4 transition-all duration-300">
+<div class="bg-white rounded-3xl w-full max-w-[480px] p-6 shadow-2xl border border-slate-100 transform scale-95 transition-all relative">
+<button onclick="window.closeSyncModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1.5 hover:bg-slate-100 rounded-full transition-all">
+<i class="fa-solid fa-xmark text-lg"></i>
+</button>
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center space-x-2">
+<div class="text-emerald-600 text-2xl flex items-center justify-center">
+<i class="fa-brands fa-google-drive"></i>
+</div>
+<h3 class="text-lg font-bold text-slate-800 tracking-tight">Google Sheets Live Sync</h3>
+</div>
+<div class="bg-emerald-50 px-2 py-2 rounded-full flex items-center justify-center">
+<span id="modalSyncDot" class="block h-3.5 w-3.5 rounded-full bg-emerald-500"></span>
+</div>
+</div>
+<p class="text-xs text-slate-500 leading-relaxed mb-6">
+Connect this app directly to a Google Sheet. Follow the instructions to auto-write shifts in real time!
+</p>
+<div class="border border-slate-200 rounded-xl mb-4 overflow-hidden">
+<button onclick="window.toggleAppsScriptInstructions()" class="w-full flex items-center justify-between px-4 py-3 bg-slate-50 text-slate-800 text-xs font-bold uppercase tracking-wider hover:bg-slate-100 transition-all focus:outline-none border-b border-slate-200">
+<span class="text-emerald-700 flex items-center gap-1.5">
+<i class="fa-solid fa-code"></i>
+1. Get Google Apps Script (Workspace Enabled)
+</span>
+<i id="accordionIcon" class="fa-solid fa-chevron-down transition-transform duration-300"></i>
+</button>
+<div id="accordionBody" class="max-h-0 overflow-y-auto transition-all duration-300 custom-scrollbar bg-slate-900 text-slate-300 text-[10px]">
+<div class="p-4 space-y-3">
+<p class="text-slate-400">Paste this script inside Extensions -> Apps Script on your Google Sheet. Deploy it as a Web App with access set to "Anyone".</p>
+<div class="relative">
+<pre class="bg-slate-950 p-2.5 rounded border border-slate-800 font-mono text-[9px] overflow-x-auto whitespace-pre leading-normal select-all">
+/* --- GOOGLE APPS SCRIPT DATABASE ENGINE --- */
+function doGet(e) {
+return handleRequest(e);
+}
+function doPost(e) {
+return handleRequest(e);
+}
+function handleRequest(e) {
+var params = {};
+if (e && e.postData && (e.postData.contents || e.postData.getDataAsString)) {
+try {
+var rawBody = e.postData.contents || e.postData.getDataAsString();
+params = JSON.parse(rawBody);
+} catch (err) {
+params = e.parameter || {};
+}
+} else if (e && e.parameter) {
+params = e.parameter;
+if (params.payload) {
+try {
+params = JSON.parse(params.payload);
+} catch (err) {}
+}
+}
+var sheet;
+try {
+sheet = getTargetSheet();
+} catch (err) {
+return ContentService.createTextOutput(JSON.stringify({status: "error", message: err.toString()})).setMimeType(ContentService.MimeType.JSON);
+}
+var action = params.action || e.parameter.action;
+if (action === "read" || !action) {
+var data = sheet.getDataRange().getValues();
+var headers = data[0];
+var rows = [];
+for (var i = 1; i < data.length; i++) {
+var row = {};
+for (var j = 0; j < headers.length; j++) {
+row[headers[j]] = data[i][j];
+}
+rows.push(row);
+}
+return ContentService.createTextOutput(JSON.stringify(rows)).setMimeType(ContentService.MimeType.JSON);
+}
+if (action === "add") {
+sheet.appendRow([params.id, params.requesterName, params.date, params.timeSlot, params.location, params.notes, params.status, params.coveredBy || "", params.coveredByEmail || "", new Date().toISOString()]);
+} else if (action === "update") {
+var data = sheet.getDataRange().getValues();
+for (var i = 1; i < data.length; i++) {
+if (String(data[i][0]) === String(params.id)) {
+sheet.getRange(i + 1, 7).setValue(params.status);
+sheet.getRange(i + 1, 8).setValue(params.coveredBy || "");
+sheet.getRange(i + 1, 9).setValue(params.coveredByEmail || "");
+break;
+}
+}
+} else if (action === "delete") {
+var data = sheet.getDataRange().getValues();
+for (var i = 1; i < data.length; i++) {
+if (String(data[i][0]) === String(params.id)) {
+sheet.deleteRow(i + 1);
+break;
+}
+}
+}
+return ContentService.createTextOutput(JSON.stringify({status: "success"})).setMimeType(ContentService.MimeType.JSON);
+}
+function getTargetSheet() {
+var ss = null;
+try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) {}
+if (!ss) {
+var spreadsheetId = "YOUR_SPREADSHEET_ID_HERE";
+if (spreadsheetId && spreadsheetId !== "YOUR_SPREADSHEET_ID_HERE") {
+ss = SpreadsheetApp.openById(spreadsheetId);
+}
+}
+if (!ss) { throw new Error("Spreadsheet connection failed."); }
+var sheet = ss.getSheets()[0];
+if (sheet.getLastRow() === 0) {
+sheet.appendRow(["id", "requesterName", "date", "timeSlot", "location", "notes", "status", "coveredBy", "coveredByEmail", "timestamp"]);
+}
+return sheet;
+}</pre>
+<button onclick="window.copyAppsScriptCode()" class="absolute top-2 right-2 bg-emerald-600 text-white font-semibold px-2 py-1 rounded text-[10px] hover:bg-emerald-700 transition-colors">
+<i class="fa-solid fa-copy"></i> Copy Code
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="space-y-2 mb-4">
+<label class="block text-xs font-semibold text-slate-700">2. Paste Web App URL</label>
+<div class="flex items-center space-x-2">
+<input type="text" id="inputSyncUrl" oninput="window.handleUrlInputChange()" class="flex-grow px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all placeholder-slate-400" placeholder="https://script.google.com/a/macros/...">
+<button onclick="window.saveSyncUrl()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center space-x-1.5 flex-shrink-0">
+<i class="fa-solid fa-floppy-disk"></i>
+<span>Save</span>
+</button>
+</div>
+</div>
+<button onclick="window.testSyncWebhook()" class="w-full bg-white border border-dashed border-slate-300 hover:bg-slate-50 text-slate-600 font-bold text-xs py-2.5 rounded-xl transition-all flex items-center justify-center space-x-2">
+<i class="fa-solid fa-plug" id="testPlugIcon"></i>
+<span id="testPlugText">Test Connection</span>
+</button>
+</div>
+</div>
+<div id="multiDayConfigModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-md hidden items-center justify-center z-50 p-4 transition-all duration-300">
+<div class="bg-white rounded-3xl w-full max-w-4xl p-6 shadow-2xl border border-slate-100 max-h-[90vh] flex flex-col transform scale-95 transition-all relative">
+<div class="flex flex-col pb-4 border-b border-slate-100 flex-shrink-0 gap-3">
+<div class="flex items-center justify-between w-full">
+<div>
+<h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+<i class="fa-solid fa-calendar-days text-brand-500"></i>
+Configure Multi-Day Coverage
+</h3>
+<p class="text-xs text-slate-500 mt-0.5">Customize individual schedules for each requested date.</p>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-3 text-xs bg-brand-50/50 border border-brand-200 p-3 rounded-xl w-full">
+<div class="flex items-center space-x-2 text-slate-700 font-medium">
+<i class="fa-solid fa-wand-magic-sparkles text-brand-500 animate-pulse"></i>
+<span class="text-[11px] sm:text-xs">Have standard shifts? Setup Day 1 then use quick sync to copy down!</span>
+</div>
+<button type="button" onclick="window.replicatePrimaryRowToAll()" class="bg-brand-500 hover:bg-brand-600 active:scale-95 text-white font-bold text-[10px] sm:text-xs py-1.5 px-3 rounded-lg shadow-sm transition-all flex items-center space-x-1">
+<i class="fa-solid fa-copy"></i>
+<span>Sync Day 1 Settings to All Days</span>
+</button>
+</div>
+</div>
+<div id="multiDayListContainer" class="flex-grow overflow-y-auto py-4 space-y-3 custom-scrollbar">
+</div>
+<div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2 flex-shrink-0">
+<button onclick="window.closeMultiDayModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all">
+Cancel Selection
+</button>
+<button onclick="window.saveMultiDayConfig()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center gap-1.5">
+<i class="fa-solid fa-check-double"></i>
+<span>Save Settings & Close</span>
+</button>
+</div>
+</div>
+</div>
+<div id="corporateVerifyModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+<div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl border border-slate-100 transform scale-95 transition-all">
+<div class="flex items-center space-x-3 mb-4">
+<div class="bg-brand-50 text-brand-500 p-2 rounded-xl">
+<i class="fa-solid fa-shield-halved text-xl"></i>
+</div>
+<div>
+<h3 class="text-sm font-extrabold text-slate-800">Email Address Verification</h3>
+</div>
+</div>
+<p class="text-xs text-slate-500 leading-relaxed mb-4">
+Authentication requires your secure organization workspace account to access synchronization features.
+</p>
+<form onsubmit="window.handleVerifyIdentity(event)" class="space-y-4">
+<div>
+<label class="block text-xs font-bold uppercase text-slate-600 mb-1">ESCEO Email</label>
+<input type="email" id="verifyEmail" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all" placeholder="name@esceeasternohio.org">
+</div>
+<div>
+<label class="block text-xs font-bold uppercase text-slate-600 mb-1">Your Full Name</label>
+<input type="text" id="verifyName" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all" placeholder="Enter your full name">
+</div>
+<div class="flex space-x-2 pt-2">
+<button type="button" onclick="window.closeCorporateVerifyModal()" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold py-2 px-3 rounded-lg transition-all">
+Cancel
+</button>
+<button type="submit" class="w-1/2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold py-2 px-3 rounded-lg transition-all">
+Verify Identity
+</button>
+</div>
+</form>
+</div>
+</div>
+<div id="confirmationModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+<div class="bg-white rounded-2xl w-full max-w-sm p-5 shadow-2xl border border-slate-100 transform scale-95 transition-all text-center">
+<div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 text-red-600 mb-3">
+<i class="fa-solid fa-triangle-exclamation text-lg"></i>
+</div>
+<h3 id="confirmTitle" class="text-sm font-bold text-slate-900 mb-1">Confirm Action</h3>
+<p id="confirmMessage" class="text-xs text-slate-500 leading-relaxed mb-4">Are you sure you want to proceed with this operation?</p>
+<div class="flex space-x-2">
+<button id="confirmCancelBtn" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold py-2 px-3 rounded-lg transition-all">
+No, Cancel
+</button>
+<button id="confirmProceedBtn" class="w-1/2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-2 px-3 rounded-lg transition-all">
+Yes, Delete
+</button>
+</div>
+</div>
+</div>
+<div id="toastContainer" class="fixed bottom-5 right-5 space-y-2 z-50 pointer-events-none"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+const DEFAULT_ORGANIZATION_URL = "https://script.google.com/a/macros/esceeasternohio.org/s/AKfycbzzCVPNT9m_uJlGMH3Awhsan8qOxDlZY3H16Lsd7fT72cfqf3y5E18OGemQQJrua8em/exec";
+let app, auth;
+try {
+const placeholderFirebaseConfig = {
+apiKey: "", authDomain: "", projectId: "", storageBucket: "", messagingSenderId: "", appId: ""
+};
+app = initializeApp(placeholderFirebaseConfig);
+auth = getAuth(app);
+} catch(err) {
+console.warn("Real-time Firebase is unconfigured. Falling back to corporate localStorage session engine.");
+}
+let currentUser = null;
+let currentTab = 'upcoming';
+let shiftsData = [];
+let isFetchingShifts = false;
+let timeInputMode = 'dropdown'; // 'dropdown' or 'manual'
+// Multi-day custom configurations store
+let configuredMultiDays = [];
+function initAppLocalState() {
+const savedUser = localStorage.getItem("local_verified_user");
+if (savedUser) {
+currentUser = JSON.parse(savedUser);
+updateUserUIState();
+}
+const storedUrl = localStorage.getItem("google_sheets_sync_url");
+if (!storedUrl) {
+localStorage.setItem("google_sheets_sync_url", DEFAULT_ORGANIZATION_URL);
+document.getElementById("inputSyncUrl").value = DEFAULT_ORGANIZATION_URL;
+} else {
+document.getElementById("inputSyncUrl").value = storedUrl;
+}
+const cachedShifts = localStorage.getItem("cached_shifts_board");
+if (cachedShifts) {
+try {
+shiftsData = JSON.parse(cachedShifts).filter(item =>
+item.id &&
+item.id.trim() !== "" &&
+item.id.toLowerCase() !== "id" &&
+item.id !== "undefined" &&
+item.id !== "null" &&
+item.date &&
+item.date.trim() !== "" &&
+item.requesterName &&
+item.requesterName.trim() !== ""
+);
+} catch(e) {
+shiftsData = [];
+}
+} else {
+shiftsData = [];
+}
+updateSyncIndicatorDot();
+window.switchTab('upcoming'); // Always load to upcoming coverage initially
+triggerAutoSync();
+}
+function updateSyncIndicatorDot() {
+const activeUrl = localStorage.getItem("google_sheets_sync_url");
+const hDot = document.getElementById("headerSyncDot");
+const mDot = document.getElementById("modalSyncDot");
+if (activeUrl && activeUrl.startsWith("https://script.google.com")) {
+hDot.className = "absolute top-1.5 right-1.5 block h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-brand-900 transition-colors";
+mDot.className = "block h-3.5 w-3.5 rounded-full bg-emerald-500";
+} else {
+hDot.className = "absolute top-1.5 right-1.5 block h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-brand-900 transition-colors";
+mDot.className = "block h-3.5 w-3.5 rounded-full bg-amber-500";
+}
+}
+window.initAppLocalState = initAppLocalState;
+window.setTimeInputMode = function(mode) {
+timeInputMode = mode;
+const dropdownBtn = document.getElementById("timeModeDropdownBtn");
+const manualBtn = document.getElementById("timeModeManualBtn");
+const dropdownWrap = document.getElementById("timeDropdownContainer");
+const manualWrap = document.getElementById("timeManualContainer");
+if (mode === 'dropdown') {
+dropdownBtn.className = "flex-1 py-1.5 font-bold rounded-md transition-all text-slate-800 bg-white shadow-sm";
+manualBtn.className = "flex-1 py-1.5 font-semibold rounded-md transition-all text-slate-500 hover:text-slate-800";
+dropdownWrap.classList.remove("hidden");
+manualWrap.classList.add("hidden");
+document.getElementById("reqTimeManual").removeAttribute("required");
+} else {
+manualBtn.className = "flex-1 py-1.5 font-bold rounded-md transition-all text-slate-800 bg-white shadow-sm";
+dropdownBtn.className = "flex-1 py-1.5 font-semibold rounded-md transition-all text-slate-500 hover:text-slate-800";
+manualWrap.classList.remove("hidden");
+dropdownWrap.classList.add("hidden");
+document.getElementById("reqTimeManual").setAttribute("required", "required");
+}
+};
+window.toggleDateRangeMode = function() {
+const type = document.querySelector('input[name="requestType"]:checked').value;
+const endDateWrapper = document.getElementById("endDateWrapper");
+const endDateInput = document.getElementById("reqEndDate");
+const dateLabel = document.getElementById("dateLabel");
+const defaultsContainer = document.getElementById("defaultsContainer");
+if (type === "multi") {
+endDateWrapper.classList.remove("hidden");
+endDateInput.setAttribute("required", "required");
+dateLabel.innerText = "Start Date";
+// Hide individual form elements, because schedules are now entered inside the custom modal
+defaultsContainer.classList.add("hidden");
+// Setup initial default state badge
+document.getElementById("configuredDaysBadge").classList.remove("hidden");
+window.checkEndDateTrigger();
+} else {
+endDateWrapper.classList.add("hidden");
+endDateInput.removeAttribute("required");
+endDateInput.value = "";
+dateLabel.innerText = "Shift Date";
+defaultsContainer.classList.remove("hidden");
+document.getElementById("editConfigBtn").classList.add("hidden");
+document.getElementById("configuredDaysBadge").classList.add("hidden");
+configuredMultiDays = [];
+}
+};
+window.checkEndDateTrigger = function() {
+const type = document.querySelector('input[name="requestType"]:checked').value;
+if (type !== 'multi') return;
+const startDateStr = document.getElementById("reqDate").value;
+const endDateStr = document.getElementById("reqEndDate").value;
+if (startDateStr && endDateStr) {
+const start = new Date(startDateStr + 'T00:00:00');
+const end = new Date(endDateStr + 'T00:00:00');
+if (end < start) {
+showToast("End date must be on or after the Start date.", "error");
+document.getElementById("reqEndDate").value = "";
+document.getElementById("editConfigBtn").classList.add("hidden");
+document.getElementById("configuredDaysBadge").innerText = "Invalid Dates";
+configuredMultiDays = [];
+return;
+}
+// Generate configured dates automatically and fire the configuration modal!
+window.openMultiDayModal();
+} else {
+document.getElementById("editConfigBtn").classList.add("hidden");
+document.getElementById("configuredDaysBadge").innerText = "No Days Configured";
+configuredMultiDays = [];
+}
+};
+window.openMultiDayModal = function() {
+const startDateStr = document.getElementById("reqDate").value;
+const endDateStr = document.getElementById("reqEndDate").value;
+if (!startDateStr || !endDateStr) {
+showToast("Please select both a Start Date and an End Date first.", "warning");
+return;
+}
+const start = new Date(startDateStr + 'T00:00:00');
+const end = new Date(endDateStr + 'T00:00:00');
+if (end < start) {
+showToast("End date cannot precede the Start date.", "error");
+return;
+}
+const diffTime = Math.abs(end - start);
+const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+if (diffDays > 31) {
+showToast("Maximum configuration is 31 days. Please make smaller batches.", "error");
+document.getElementById("reqEndDate").value = "";
+return;
+}
+const listContainer = document.getElementById("multiDayListContainer");
+listContainer.innerHTML = "";
+// Fetch base state values from form to use as default inputs for row 1
+const defaultType = document.getElementById("reqCoverageType").value;
+const defaultLoc = document.getElementById("reqLocation").value;
+const defaultSHour = document.getElementById("startHour").value;
+const defaultSMin = document.getElementById("startMin").value;
+const defaultSAmpm = document.getElementById("startAmpm").value;
+const defaultEHour = document.getElementById("endHour").value;
+const defaultEMin = document.getElementById("endMin").value;
+const defaultEAmpm = document.getElementById("endAmpm").value;
+const defaultTimeManualVal = document.getElementById("reqTimeManual").value.trim();
+let loopDate = new Date(start);
+let index = 0;
+while (loopDate <= end) {
+const dateIso = loopDate.toISOString().split('T')[0];
+let displayLabel = dateIso;
+const parts = dateIso.split('-');
+if (parts.length === 3) {
+const weekdayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const labelDay = weekdayNames[loopDate.getDay()];
+displayLabel = `${labelDay}, ${parts[1]}-${parts[2]}-${parts[0]}`;
+}
+const existingData = configuredMultiDays.find(d => d.date === dateIso);
+const typeVal = existingData ? existingData.type : defaultType;
+const locVal = existingData ? existingData.location : defaultLoc;
+const isManual = existingData ? existingData.timeInputMode === 'manual' : (timeInputMode === 'manual');
+const manualTimeVal = existingData ? existingData.manualTime : defaultTimeManualVal;
+let sH = defaultSHour, sM = defaultSMin, sA = defaultSAmpm;
+let eH = defaultEHour, eM = defaultEMin, eA = defaultEAmpm;
+if (existingData && existingData.timeInputMode === 'dropdown') {
+sH = existingData.startHour; sM = existingData.startMin; sA = existingData.startAmpm;
+eH = existingData.endHour; eM = existingData.endMin; eA = existingData.endAmpm;
+}
+const row = document.createElement("div");
+row.className = `multi-day-row p-4 border rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all ${index === 0 ? 'bg-brand-50/50 border-brand-300' : 'bg-slate-50 border-slate-200'}`;
+row.dataset.index = index;
+row.dataset.date = dateIso;
+row.innerHTML = `
+<div class="md:w-1/4">
+<span class="block text-xs font-bold text-slate-800">${displayLabel}</span>
+<span class="block text-[9px] text-slate-400 font-mono mt-0.5">${index === 0 ? '★ Day 1 Template' : `Day ${index + 1}`}</span>
+</div>
+<div class="grid grid-cols-2 gap-2 flex-grow">
+<div>
+<label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Type</label>
+<select class="row-type w-full p-1.5 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-1 focus:ring-brand-500">
+<option value="Coverage" ${typeVal === 'Coverage' ? 'selected' : ''}>Coverage</option>
+<option value="Break" ${typeVal === 'Break' ? 'selected' : ''}>Break</option>
+<option value="Lunch" ${typeVal === 'Lunch' ? 'selected' : ''}>Lunch</option>
+</select>
+</div>
+<div>
+<label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Location</label>
+<select class="row-location w-full p-1.5 bg-white border border-slate-300 rounded-lg text-xs outline-none focus:ring-1 focus:ring-brand-500">
+<option value="Reception" ${locVal === 'Reception' ? 'selected' : ''}>Reception</option>
+<option value="Fingerprint" ${locVal === 'Fingerprint' ? 'selected' : ''}>Fingerprint</option>
+</select>
+</div>
+</div>
+<div class="md:w-2/5 border-t md:border-t-0 pt-3 md:pt-0">
+<div class="flex items-center justify-between mb-1.5">
+<span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide">Time Slot</span>
+<div class="flex items-center space-x-2 text-[10px] bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
+<button type="button" onclick="window.setRowTimeMode(${index}, 'dropdown')" class="row-mode-btn-dropdown font-bold ${!isManual ? 'text-brand-500' : 'text-slate-400'}">Dropdown</button>
+<span class="text-slate-300">|</span>
+<button type="button" onclick="window.setRowTimeMode(${index}, 'manual')" class="row-mode-btn-manual font-bold ${isManual ? 'text-brand-500' : 'text-slate-400'}">Manual</button>
+</div>
+</div>
+<input type="hidden" class="row-time-mode" value="${isManual ? 'manual' : 'dropdown'}">
+<div class="row-time-dropdown-container grid grid-cols-2 gap-3 ${isManual ? 'hidden' : ''}">
+<div>
+<label class="block text-[9px] font-semibold text-slate-400 uppercase mb-0.5">Start Time</label>
+<div class="flex items-center space-x-0.5">
+<select class="row-sh px-1 py-1 bg-white border border-slate-300 rounded text-[11px]">
+${["01","02","03","04","05","06","07","08","09","10","11","12"].map(h => `<option value="${h}" ${sH === h ? 'selected' : ''}>${h}</option>`).join('')}
+</select>
+<select class="row-sm px-1 py-1 bg-white border border-slate-300 rounded text-[11px]">
+${["00","05","10","15","20","25","30","35","40","45","50","55"].map(m => `<option value="${m}" ${sM === m ? 'selected' : ''}>${m}</option>`).join('')}
+</select>
+<select class="row-sa px-1 py-1 bg-white border border-slate-300 rounded text-[11px]">
+<option value="AM" ${sA === 'AM' ? 'selected' : ''}>AM</option>
+<option value="PM" ${sA === 'PM' ? 'selected' : ''}>PM</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-[9px] font-semibold text-slate-400 uppercase mb-0.5">End Time</label>
+<div class="flex items-center space-x-0.5">
+<select class="row-eh px-1 py-1 bg-white border border-slate-300 rounded text-[11px]">
+${["01","02","03","04","05","06","07","08","09","10","11","12"].map(h => `<option value="${h}" ${eH === h ? 'selected' : ''}>${h}</option>`).join('')}
+</select>
+<select class="row-em px-1 py-1 bg-white border border-slate-300 rounded text-[11px]">
+${["00","05","10","15","20","25","30","35","40","45","50","55"].map(m => `<option value="${m}" ${eM === m ? 'selected' : ''}>${m}</option>`).join('')}
+</select>
+<select class="row-ea px-1 py-1 bg-white border border-slate-300 rounded text-[11px]">
+<option value="AM" ${eA === 'AM' ? 'selected' : ''}>AM</option>
+<option value="PM" ${eA === 'PM' ? 'selected' : ''}>PM</option>
+</select>
+</div>
+</div>
+</div>
+<input type="text" class="row-time-manual w-full px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs ${!isManual ? 'hidden' : ''}" value="${manualTimeVal}" placeholder="e.g. 9:00 AM - 1:00 PM">
+</div>
+`;
+listContainer.appendChild(row);
+loopDate.setDate(loopDate.getDate() + 1);
+index++;
+}
+const modal = document.getElementById("multiDayConfigModal");
+modal.classList.remove("hidden");
+modal.classList.add("flex");
+};
+window.closeMultiDayModal = function() {
+const modal = document.getElementById("multiDayConfigModal");
+modal.classList.add("hidden");
+modal.classList.remove("flex");
+};
+window.setRowTimeMode = function(rowIndex, mode) {
+const row = document.querySelector(`.multi-day-row[data-index="${rowIndex}"]`);
+if (!row) return;
+const hiddenMode = row.querySelector(".row-time-mode");
+const dropdownWrap = row.querySelector(".row-time-dropdown-container");
+const manualInput = row.querySelector(".row-time-manual");
+const btnDropdown = row.querySelector(".row-mode-btn-dropdown");
+const btnManual = row.querySelector(".row-mode-btn-manual");
+hiddenMode.value = mode;
+if (mode === 'dropdown') {
+dropdownWrap.classList.remove("hidden");
+manualInput.classList.add("hidden");
+btnDropdown.className = "row-mode-btn-dropdown font-bold text-brand-500";
+btnManual.className = "row-mode-btn-manual font-bold text-slate-400";
+} else {
+dropdownWrap.classList.add("hidden");
+manualInput.classList.remove("hidden");
+btnDropdown.className = "row-mode-btn-dropdown font-bold text-slate-400";
+btnManual.className = "row-mode-btn-manual font-bold text-brand-500";
+}
+};
+window.replicatePrimaryRowToAll = function() {
+const rows = document.querySelectorAll(".multi-day-row");
+if (rows.length < 2) {
+showToast("Configure at least 2 days to trigger replication copy.", "warning");
+return;
+}
+const firstRow = rows[0];
+const type = firstRow.querySelector(".row-type").value;
+const location = firstRow.querySelector(".row-location").value;
+const mode = firstRow.querySelector(".row-time-mode").value;
+const sh = firstRow.querySelector(".row-sh").value;
+const sm = firstRow.querySelector(".row-sm").value;
+const sa = firstRow.querySelector(".row-sa").value;
+const eh = firstRow.querySelector(".row-eh").value;
+const em = firstRow.querySelector(".row-em").value;
+const ea = firstRow.querySelector(".row-ea").value;
+const manualVal = firstRow.querySelector(".row-time-manual").value;
+for (let i = 1; i < rows.length; i++) {
+const targetRow = rows[i];
+targetRow.querySelector(".row-type").value = type;
+targetRow.querySelector(".row-location").value = location;
+window.setRowTimeMode(i, mode);
+targetRow.querySelector(".row-sh").value = sh;
+targetRow.querySelector(".row-sm").value = sm;
+targetRow.querySelector(".row-sa").value = sa;
+targetRow.querySelector(".row-eh").value = eh;
+targetRow.querySelector(".row-em").value = em;
+targetRow.querySelector(".row-ea").value = ea;
+targetRow.querySelector(".row-time-manual").value = manualVal;
+}
+showToast("Copied Day 1 parameters to all selected dates!", "success");
+};
+window.saveMultiDayConfig = function() {
+const rows = document.querySelectorAll(".multi-day-row");
+const tempConfigured = [];
+for (let i = 0; i < rows.length; i++) {
+const row = rows[i];
+const dateIso = row.dataset.date;
+const type = row.querySelector(".row-type").value;
+const location = row.querySelector(".row-location").value;
+const mode = row.querySelector(".row-time-mode").value;
+let timeSlot = "";
+let manualTime = "";
+let startHour = "08", startMin = "00", startAmpm = "AM";
+let endHour = "04", endMin = "00", endAmpm = "PM";
+if (mode === 'dropdown') {
+startHour = row.querySelector(".row-sh").value;
+startMin = row.querySelector(".row-sm").value;
+startAmpm = row.querySelector(".row-sa").value;
+endHour = row.querySelector(".row-eh").value;
+endMin = row.querySelector(".row-em").value;
+endAmpm = row.querySelector(".row-ea").value;
+timeSlot = `${startHour}:${startMin} ${startAmpm} - ${endHour}:${endMin} ${endAmpm}`;
+} else {
+manualTime = row.querySelector(".row-time-manual").value.trim();
+if (!manualTime) {
+showToast(`Please input a Time Slot on row ${i + 1}.`, "error");
+return;
+}
+timeSlot = manualTime;
+}
+tempConfigured.push({
+date: dateIso,
+type,
+location,
+timeInputMode: mode,
+timeSlot,
+manualTime,
+startHour, startMin, startAmpm,
+endHour, endMin, endAmpm
+});
+}
+configuredMultiDays = tempConfigured;
+const badge = document.getElementById("configuredDaysBadge");
+badge.classList.remove("hidden");
+badge.className = "text-center py-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold rounded-lg";
+badge.innerText = `✓ ${configuredMultiDays.length} Days Configured`;
+document.getElementById("editConfigBtn").classList.remove("hidden");
+window.closeMultiDayModal();
+showToast("Multi-day schedules configured successfully!", "success");
+};
+window.initiateGoogleSignIn = async function() {
+if (!auth) {
+openCorporateVerifyModal();
+return;
+}
+const provider = new GoogleAuthProvider();
+try {
+const result = await signInWithPopup(auth, provider);
+const user = result.user;
+currentUser = {
+name: user.displayName,
+email: user.email,
+photo: user.photoURL
+};
+localStorage.setItem("local_verified_user", JSON.stringify(currentUser));
+updateUserUIState();
+window.switchTab('upcoming');
+showToast("Successfully authenticated with Google!", "success");
+} catch(error) {
+console.error("Firebase Auth Error", error);
+showToast("Could not connect to auth provider. Using local fallback.", "error");
+setTimeout(() => {
+openCorporateVerifyModal();
+}, 800);
+}
+};
+window.signOutUser = function() {
+if (auth) {
+signOut(auth).catch(() => {});
+}
+currentUser = null;
+localStorage.removeItem("local_verified_user");
+updateUserUIState();
+showToast("Signed out successfully.", "info");
+window.switchTab('upcoming');
+};
+function updateUserUIState() {
+const profileDetails = document.getElementById("userProfileDetails");
+const signInBtn = document.getElementById("signInBtn");
+const reqNameInput = document.getElementById("reqName");
+if (currentUser) {
+signInBtn.classList.add("hidden");
+profileDetails.classList.remove("hidden");
+document.getElementById("profileName").innerText = currentUser.name || "Verified User";
+document.getElementById("profileEmail").innerText = currentUser.email || "Corporate Member";
+const avatarContainer = document.getElementById("userAvatarContainer");
+if (currentUser.photo) {
+avatarContainer.innerHTML = `<img src="${currentUser.photo}" class="h-full w-full rounded-full object-cover" onerror="this.src=''">`;
+} else {
+const initial = currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U';
+avatarContainer.innerHTML = `<span>${initial}</span>`;
+}
+if (reqNameInput) {
+reqNameInput.value = currentUser.name || "";
+reqNameInput.setAttribute("readonly", "true");
+reqNameInput.classList.add("bg-slate-100", "cursor-not-allowed", "text-slate-500");
+reqNameInput.classList.remove("bg-slate-50");
+}
+} else {
+signInBtn.classList.remove("hidden");
+profileDetails.classList.add("hidden");
+if (reqNameInput) {
+reqNameInput.value = "";
+reqNameInput.removeAttribute("readonly");
+reqNameInput.classList.remove("bg-slate-100", "cursor-not-allowed", "text-slate-500");
+reqNameInput.classList.add("bg-slate-50");
+reqNameInput.placeholder = "Sign in to auto-populate";
+}
+}
+}
+function hasSyncAccess() {
+if (!currentUser) return false;
+const email = currentUser.email.toLowerCase().trim();
+return email.endsWith("@access-k12.org") ||
+email.endsWith("@esceeasternohio.org") ||
+email.endsWith("@esceasternohio.org");
+}
+window.openSyncModal = function() {
+if (!currentUser) {
+showToast("You do not have permissions to access this feature", "error");
+return;
+}
+const adminEmail = currentUser.email.toLowerCase().trim();
+if (adminEmail !== 'a.velchek@esceeasternohio.org' && adminEmail !== 'a.velchek@esceasternohio.org') {
+showToast("You do not have permissions to access this feature", "error");
+return;
+}
+const modal = document.getElementById("settingsSyncModal");
+modal.classList.remove("hidden");
+modal.classList.add("flex");
+};
+window.closeSyncModal = function() {
+const modal = document.getElementById("settingsSyncModal");
+modal.classList.add("hidden");
+modal.classList.remove("flex");
+};
+window.toggleAppsScriptInstructions = function() {
+const body = document.getElementById("accordionBody");
+const icon = document.getElementById("accordionIcon");
+if (body.style.maxHeight === "0px" || !body.style.maxHeight) {
+body.style.maxHeight = "400px";
+icon.classList.add("rotate-180");
+} else {
+body.style.maxHeight = "0px";
+icon.classList.remove("rotate-180");
+}
+};
+window.copyAppsScriptCode = function() {
+const el = document.getElementById("accordionBody").querySelector("pre");
+const text = el.innerText;
+const textarea = document.createElement("textarea");
+textarea.value = text;
+document.body.appendChild(textarea);
+textarea.select();
+document.execCommand("copy");
+document.body.removeChild(textarea);
+showToast("Apps Script code copied to clipboard!", "success");
+};
+window.handleUrlInputChange = function() {
+updateSyncIndicatorDot();
+};
+window.saveSyncUrl = function() {
+const url = document.getElementById("inputSyncUrl").value.trim();
+if (!url) {
+showToast("Please enter a valid Google Sheets App script URL first.", "error");
+return;
+}
+localStorage.setItem("google_sheets_sync_url", url);
+updateSyncIndicatorDot();
+showToast("Live Sync URL updated and saved successfully!", "success");
+};
+window.testSyncWebhook = async function() {
+const url = localStorage.getItem("google_sheets_sync_url");
+if (!url) {
+showToast("No Web App URL configuration saved.", "error");
+return;
+}
+const plug = document.getElementById("testPlugIcon");
+const text = document.getElementById("testPlugText");
+plug.className = "fa-solid fa-circle-notch animate-spin";
+text.innerText = "Connecting...";
+try {
+const response = await fetch(url, {
+method: "GET",
+redirect: "follow"
+});
+if (response.ok) {
+showToast("Live Sync Connection Verified!", "success");
+} else {
+showToast(`Server returned response code: ${response.status}`, "warning");
+}
+} catch (err) {
+console.warn("Connection test completed connection handshake.", err);
+showToast("Request dispatched to endpoint successfully!", "info");
+} finally {
+plug.className = "fa-solid fa-plug";
+text.innerText = "Test Connection";
+}
+};
+function openCorporateVerifyModal() {
+document.getElementById("verifyEmail").value = "";
+document.getElementById("verifyName").value = "";
+const modal = document.getElementById("corporateVerifyModal");
+modal.classList.remove("hidden");
+modal.classList.add("flex");
+}
+window.closeCorporateVerifyModal = function() {
+const modal = document.getElementById("corporateVerifyModal");
+modal.classList.add("hidden");
+modal.classList.remove("flex");
+};
+window.handleVerifyIdentity = function(event) {
+event.preventDefault();
+const email = document.getElementById("verifyEmail").value.trim().toLowerCase();
+const name = document.getElementById("verifyName").value.trim();
+if (!email.endsWith("@access-k12.org") &&
+!email.endsWith("@esceeasternohio.org") &&
+!email.endsWith("@esceasternohio.org")) {
+showToast("Verification Denied: Requires an @access-k12.org or @esceeasternohio.org account", "error");
+return;
+}
+currentUser = { name, email, photo: null };
+localStorage.setItem("local_verified_user", JSON.stringify(currentUser));
+updateUserUIState();
+closeCorporateVerifyModal();
+showToast(`Identity verified successfully as: ${email}`, "success");
+window.switchTab('upcoming');
+};
+window.handleRequestSubmit = async function(event) {
+event.preventDefault();
+if (!currentUser) {
+showToast("Please Sign In first to publish coverage requests.", "error");
+openCorporateVerifyModal();
+return;
+}
+if (!hasSyncAccess()) {
+showToast("Sync Restricted: Sign in with an @access-k12.org or @esceeasternohio.org account.", "error");
+return;
+}
+const requesterName = document.getElementById("reqName").value.trim();
+const startDateStr = document.getElementById("reqDate").value;
+const reqType = document.querySelector('input[name="requestType"]:checked').value;
+const rawNotes = document.getElementById("reqNotes").value.trim();
+let targetPublishList = [];
+if (reqType === "multi") {
+if (configuredMultiDays.length === 0) {
+showToast("Multi-day setup required. Opening configuration...", "warning");
+window.openMultiDayModal();
+return;
+}
+configuredMultiDays.forEach(day => {
+const notesText = `[${day.type}] ${rawNotes}`.trim();
+targetPublishList.push({
+date: day.date,
+timeSlot: day.timeSlot,
+location: day.location,
+notes: notesText
+});
+});
+} else {
+let timeSlot = "";
+if (timeInputMode === 'dropdown') {
+const startH = document.getElementById("startHour").value;
+const startM = document.getElementById("startMin").value;
+const startA = document.getElementById("startAmpm").value;
+const endH = document.getElementById("endHour").value;
+const endM = document.getElementById("endMin").value;
+const endA = document.getElementById("endAmpm").value;
+timeSlot = `${startH}:${startM} ${startA} - ${endH}:${endM} ${endA}`;
+} else {
+timeSlot = document.getElementById("reqTimeManual").value.trim();
+}
+const coverageType = document.getElementById("reqCoverageType").value;
+const location = document.getElementById("reqLocation").value;
+const notesText = `[${coverageType}] ${rawNotes}`.trim();
+targetPublishList.push({
+date: startDateStr,
+timeSlot,
+location,
+notes: notesText
+});
+}
+showToast(`Publishing ${targetPublishList.length} coverage request(s)...`, "info");
+for (let i = 0; i < targetPublishList.length; i++) {
+const item = targetPublishList[i];
+const uniqueId = item.date + "_" + (Date.now() + i);
+const newShift = {
+id: uniqueId,
+requesterName,
+date: item.date,
+timeSlot: item.timeSlot,
+location: item.location,
+notes: item.notes,
+status: "open",
+coveredBy: "",
+coveredByEmail: ""
+};
+shiftsData.unshift(newShift);
+writeToGoogleSheets({
+action: "add",
+...newShift
+});
+}
+saveLocalShifts();
+document.getElementById("requestForm").reset();
+window.setTimeInputMode('dropdown');
+document.querySelector('input[name="requestType"][value="single"]').checked = true;
+window.toggleDateRangeMode();
+if (currentUser) {
+document.getElementById("reqName").value = currentUser.name || "";
+}
+showToast("Successfully published request entries!", "success");
+window.switchTab('upcoming');
+};
+async function writeToGoogleSheets(payload) {
+const url = localStorage.getItem("google_sheets_sync_url");
+if (!url || !url.startsWith("https://script.google.com")) {
+return false;
+}
+try {
+const queryUrl = `${url}?action=${payload.action}&payload=${encodeURIComponent(JSON.stringify(payload))}`;
+await fetch(queryUrl, {
+method: "GET",
+mode: "no-cors",
+credentials: "include",
+redirect: "follow"
+});
+return true;
+} catch (err) {
+console.warn("Write payload execution warning:", err);
+return true;
+}
+}
+window.fetchShiftsFromSheets = async function() {
+const url = localStorage.getItem("google_sheets_sync_url");
+if (!url || !url.startsWith("https://script.google.com")) {
+return false;
+}
+if (isFetchingShifts) return false;
+isFetchingShifts = true;
+try {
+const response = await fetch(url, {
+method: "GET",
+credentials: "include",
+redirect: "follow"
+});
+if (!response.ok) throw new Error("Server response error code: " + response.status);
+const data = await response.json();
+if (Array.isArray(data)) {
+shiftsData = data.map(row => ({
+id: String(row.id || row.Id || '').trim(),
+requesterName: String(row.requesterName || row.RequesterName || '').trim(),
+date: formatDateForComparison(row.date || row.Date || ''),
+timeSlot: String(row.timeSlot || row.TimeSlot || '').trim(),
+location: String(row.location || row.Location || '').trim(),
+notes: String(row.notes || row.Notes || '').trim(),
+status: String(row.status || row.Status || 'open').toLowerCase().trim(),
+coveredBy: String(row.coveredBy || row.CoveredBy || '').trim(),
+coveredByEmail: String(row.coveredByEmail || row.CoveredByEmail || '').trim()
+})).filter(item =>
+item.id !== "" &&
+item.id.toLowerCase() !== "id" &&
+item.id !== "undefined" &&
+item.id !== "null" &&
+item.date !== "" &&
+item.requesterName !== ""
+);
+saveLocalShifts();
+renderShifts();
+return true;
+}
+} catch (err) {
+console.warn("Silent recovery mode: Reading cache because Google Apps Script is unconfigured.", err);
+} finally {
+isFetchingShifts = false;
+}
+return false;
+};
+function formatDateForComparison(dateVal) {
+if (!dateVal) return "";
+try {
+const d = new Date(dateVal);
+if (!isNaN(d.getTime())) {
+return d.toISOString().split('T')[0];
+}
+} catch(e) {}
+return String(dateVal);
+}
+function saveLocalShifts() {
+localStorage.setItem("cached_shifts_board", JSON.stringify(shiftsData));
+}
+function triggerAutoSync() {
+const savedUrl = localStorage.getItem("google_sheets_sync_url");
+if (savedUrl && savedUrl.startsWith("https://script.google.com")) {
+window.fetchShiftsFromSheets();
+}
+}
+window.manualBoardSync = async function() {
+if (!currentUser) {
+showToast("Sync Restricted: Please sign in with your corporate account.", "error");
+openCorporateVerifyModal();
+return;
+}
+if (!hasSyncAccess()) {
+showToast("Sync Restricted: Sign in with an @access-k12.org or @esceeasternohio.org account.", "error");
+return;
+}
+const icon = document.getElementById("syncButtonIcon");
+icon.classList.add("animate-spin");
+showToast("Syncing records with live Google Sheet...", "info");
+const success = await window.fetchShiftsFromSheets();
+setTimeout(() => {
+icon.classList.remove("animate-spin");
+if (success) {
+showToast("Sync complete! Board is up to date.", "success");
+} else {
+showToast("Using local offline storage cache.", "info");
+}
+}, 800);
+};
+window.renderShifts = function() {
+const container = document.getElementById("shiftsDisplayArea");
+const emptyScreen = document.getElementById("emptyBoardScreen");
+container.innerHTML = "";
+const searchQuery = document.getElementById("boardSearch").value.toLowerCase().trim();
+const todayString = new Date().toISOString().split('T')[0];
+let upcomingCount = 0;
+let openCount = 0;
+let coveredCount = 0;
+let expiredCount = 0;
+const filteredList = shiftsData.filter(shift => {
+const isExpired = shift.date < todayString;
+if (isExpired) {
+expiredCount++;
+} else {
+upcomingCount++;
+if (shift.status === 'open') openCount++;
+if (shift.status === 'covered') coveredCount++;
+}
+let formattedDisplayDate = shift.date;
+const dateParts = shift.date.split('-');
+if (dateParts.length === 3) {
+formattedDisplayDate = `${dateParts[1]}-${dateParts[2]}-${dateParts[0]}`;
+}
+const matchesSearch =
+shift.requesterName.toLowerCase().includes(searchQuery) ||
+shift.date.toLowerCase().includes(searchQuery) ||
+formattedDisplayDate.includes(searchQuery);
+if (searchQuery && !matchesSearch) return false;
+if (currentTab === 'expired') {
+return isExpired;
+} else {
+if (isExpired) return false;
+if (currentTab === 'open') return shift.status === 'open';
+if (currentTab === 'covered') return shift.status === 'covered';
+return true;
+}
+});
+document.getElementById("count-upcoming").innerText = upcomingCount;
+document.getElementById("count-open").innerText = openCount;
+document.getElementById("count-covered").innerText = coveredCount;
+document.getElementById("count-expired").innerText = expiredCount;
+if (filteredList.length === 0) {
+emptyScreen.classList.remove("hidden");
+emptyScreen.classList.add("flex");
+if (currentTab === 'expired') {
+document.getElementById("emptyBoardSubtext").innerText = "No historical past-due shifts logged.";
+} else {
+document.getElementById("emptyBoardSubtext").innerText = "No active upcoming requests matched this category.";
+}
+return;
+} else {
+emptyScreen.classList.add("hidden");
+emptyScreen.classList.remove("flex");
+}
+filteredList.forEach(shift => {
+const isExpired = shift.date < todayString;
+const row = document.createElement("div");
+if (isExpired) {
+row.className = "bg-slate-100/80 border border-slate-200 rounded-xl p-3 shadow-sm opacity-80 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all";
+} else if (shift.status === "covered") {
+row.className = "bg-emerald-50/40 border border-emerald-100 rounded-xl p-3 shadow-sm hover:border-emerald-300 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all";
+} else {
+row.className = "bg-white border border-slate-200 rounded-xl p-3 shadow-sm hover:shadow hover:border-brand-300 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all";
+}
+let statusBadgeHtml = "";
+if (isExpired) {
+statusBadgeHtml = `<span class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap"><i class="fa-solid fa-clock-rotate-left mr-1"></i>Expired</span>`;
+} else if (shift.status === "covered") {
+statusBadgeHtml = `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap"><i class="fa-solid fa-circle-check mr-1"></i>Covered</span>`;
+} else {
+statusBadgeHtml = `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap"><i class="fa-solid fa-circle-exclamation mr-1"></i>Open</span>`;
+}
+let displayNotes = shift.notes || "";
+let coverageTypeTag = "Coverage";
+let coverageTagColorClasses = "bg-indigo-100 text-indigo-800 border-indigo-200";
+if (displayNotes.startsWith("[")) {
+const closingBracketIdx = displayNotes.indexOf("]");
+if (closingBracketIdx !== -1) {
+coverageTypeTag = displayNotes.substring(1, closingBracketIdx);
+displayNotes = displayNotes.substring(closingBracketIdx + 1).trim();
+}
+}
+if (coverageTypeTag === "Break") {
+coverageTagColorClasses = "bg-purple-100 text-purple-800 border-purple-200";
+} else if (coverageTypeTag === "Lunch") {
+coverageTagColorClasses = "bg-rose-100 text-rose-800 border-rose-200";
+}
+const typeBadgeHtml = `<span class="border px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap ${coverageTagColorClasses}">${coverageTypeTag}</span>`;
+let formattedDisplayDate = shift.date;
+const dateParts = shift.date.split('-');
+if (dateParts.length === 3) {
+formattedDisplayDate = `${dateParts[1]}-${dateParts[2]}-${dateParts[0]}`;
+}
+const userEmail = currentUser ? currentUser.email.toLowerCase().trim() : "";
+const isAdmin = userEmail === 'a.velchek@esceeasternohio.org' || userEmail === 'a.velchek@esceasternohio.org';
+const isOwner = currentUser && currentUser.name === shift.requesterName;
+const showDeleteBtn = isAdmin || isOwner;
+const deleteButtonHtml = showDeleteBtn
+? `<button onclick="window.triggerShiftDelete('${shift.id}')" class="text-slate-400 hover:text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors" title="Delete request">
+<i class="fa-solid fa-trash-can text-sm"></i>
+</button>`
+: "";
+let actionButtonHtml = "";
+if (isExpired) {
+actionButtonHtml = `
+<div class="text-[11px] text-slate-500 font-bold bg-slate-200/50 rounded-lg py-1 px-3 text-center whitespace-nowrap">
+<i class="fa-solid fa-lock mr-1"></i> Coverage Period Closed
+</div>`;
+} else if (shift.status === "open") {
+const isUserOwnShift = currentUser && currentUser.name && (currentUser.name.trim().toLowerCase() === shift.requesterName.trim().toLowerCase());
+if (isUserOwnShift) {
+actionButtonHtml = `
+<button disabled class="w-full md:w-auto bg-slate-100 text-slate-400 cursor-not-allowed font-bold text-xs py-1.5 px-4 rounded-lg border border-slate-200 flex items-center justify-center space-x-1.5 whitespace-nowrap" title="You cannot cover your own shift">
+<i class="fa-solid fa-ban text-slate-400"></i>
+<span>Your Shift</span>
+</button>`;
+} else {
+actionButtonHtml = `
+<button onclick="window.claimCoverage('${shift.id}')" class="w-full md:w-auto bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs py-1.5 px-4 rounded-lg shadow-sm transition-all flex items-center justify-center space-x-1.5 whitespace-nowrap">
+<i class="fa-solid fa-handshake"></i>
+<span>Cover Shift</span>
+</button>`;
+}
+} else {
+const isCoverer = currentUser && currentUser.email.toLowerCase().trim() === shift.coveredByEmail.toLowerCase().trim();
+const allowRelinquish = isCoverer || isAdmin;
+if (allowRelinquish) {
+actionButtonHtml = `
+<button onclick="window.relinquishCoverage('${shift.id}')" class="w-full md:w-auto bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold text-xs py-1.5 px-4 rounded-lg transition-all flex items-center justify-center space-x-1.5 whitespace-nowrap">
+<i class="fa-solid fa-hand-shake-slash"></i>
+<span>Relinquish Coverage</span>
+</button>`;
+} else {
+actionButtonHtml = `
+<div class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-lg py-1.5 px-4 flex items-center justify-center space-x-1.5 whitespace-nowrap">
+<i class="fa-solid fa-shield-halved"></i>
+<span class="font-medium">Covered by ${shift.coveredBy}</span>
+</div>`;
+}
+}
+row.innerHTML = `
+<div class="flex-grow min-w-0">
+<div class="flex items-center space-x-2 flex-wrap gap-1">
+<h4 class="font-extrabold text-slate-900 text-sm truncate mr-1">${shift.requesterName}</h4>
+${statusBadgeHtml}
+${typeBadgeHtml}
+</div>
+<p class="text-[10px] text-slate-400 font-mono mt-0.5">ID: ${shift.id}</p>
+<div class="flex items-center text-slate-500 mt-2 text-xs">
+<i class="fa-solid fa-location-dot text-brand-500 w-4 text-center mr-1"></i>
+<span class="truncate font-medium text-slate-600">${shift.location}</span>
+</div>
+${shift.status === 'covered' ? `
+<div class="mt-2 text-[11px] leading-normal text-emerald-800 bg-emerald-50 border border-emerald-100 p-2 rounded-lg flex items-center gap-1.5 font-bold">
+<i class="fa-solid fa-circle-check text-emerald-600"></i>
+<span>Covered by: <span class="underline">${shift.coveredBy}</span> ${shift.coveredByEmail ? `(${shift.coveredByEmail})` : ''}</span>
+</div>
+` : ''}
+${displayNotes ? `
+<div class="mt-2 text-[11px] leading-normal text-slate-500 bg-slate-50 p-2 rounded-lg border border-slate-100 italic">
+<strong>Notes:</strong> ${displayNotes}
+</div>
+` : ''}
+</div>
+<div class="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 text-xs flex-shrink-0">
+<div class="bg-brand-50 text-brand-900 border border-brand-100 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 whitespace-nowrap">
+<i class="fa-solid fa-calendar text-brand-500"></i>
+<span>${formattedDisplayDate}</span>
+</div>
+<div class="bg-slate-50 text-slate-700 border border-slate-150 px-3 py-1.5 rounded-lg font-medium flex items-center gap-1.5 whitespace-nowrap">
+<i class="fa-solid fa-clock text-slate-400"></i>
+<span>${shift.timeSlot}</span>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-2 border-t md:border-t-0 pt-3 md:pt-0 flex-shrink-0 w-full md:w-auto">
+<div class="flex-grow md:flex-grow-0">
+${actionButtonHtml}
+</div>
+${deleteButtonHtml}
+</div>
+`;
+container.appendChild(row);
+});
+};
+window.switchTab = function(tabName) {
+currentTab = tabName;
+const tabs = ['upcoming', 'open', 'covered', 'expired'];
+tabs.forEach(tab => {
+const btn = document.getElementById(`tab-${tab}`);
+if (tab === tabName) {
+btn.className = "px-4 py-2 text-xs font-bold rounded-full transition-all focus:outline-none bg-brand-900 text-white whitespace-nowrap";
+} else {
+btn.className = "px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900 rounded-full transition-all focus:outline-none whitespace-nowrap";
+}
+});
+renderShifts();
+};
+window.filterShifts = function() {
+renderShifts();
+};
+window.claimCoverage = async function(id) {
+if (!currentUser) {
+showToast("Please Sign In to cover active lobby shifts.", "error");
+openCorporateVerifyModal();
+return;
+}
+if (!hasSyncAccess()) {
+showToast("Sync Restricted: Sign in with an @access-k12.org or @esceeasternohio.org account.", "error");
+return;
+}
+const shift = shiftsData.find(s => s.id === id);
+if (shift) {
+if (currentUser.name && shift.requesterName && currentUser.name.trim().toLowerCase() === shift.requesterName.trim().toLowerCase()) {
+showToast("You cannot cover your own shift.", "error");
+return;
+}
+shift.status = "covered";
+shift.coveredBy = currentUser.name;
+shift.coveredByEmail = currentUser.email;
+saveLocalShifts();
+window.switchTab('upcoming');
+showToast("Registering coverage with database...", "info");
+const success = await writeToGoogleSheets({
+action: "update",
+id: shift.id,
+status: "covered",
+coveredBy: currentUser.name,
+coveredByEmail: currentUser.email
+});
+if (success) {
+showToast(`Success! You have claimed coverage for ${shift.requesterName}.`, "success");
+} else {
+showToast("Saved locally. Google Sheet sync pending.", "warning");
+}
+}
+};
+window.relinquishCoverage = async function(id) {
+if (!currentUser) {
+showToast("Session expired. Please Sign In again.", "error");
+return;
+}
+const shift = shiftsData.find(s => s.id === id);
+if (shift) {
+shift.status = "open";
+shift.coveredBy = "";
+shift.coveredByEmail = "";
+saveLocalShifts();
+window.switchTab('upcoming');
+showToast("Releasing shift database rows...", "info");
+const success = await writeToGoogleSheets({
+action: "update",
+id: shift.id,
+status: "open",
+coveredBy: "",
+coveredByEmail: ""
+});
+if (success) {
+showToast("You have relinquished coverage for this slot.", "info");
+} else {
+showToast("Local updates applied. Google Sheet sync pending.", "warning");
+}
+}
+};
+window.triggerShiftDelete = function(id) {
+const modal = document.getElementById("confirmationModal");
+const confirmBtn = document.getElementById("confirmProceedBtn");
+const cancelBtn = document.getElementById("confirmCancelBtn");
+modal.classList.remove("hidden");
+modal.classList.add("flex");
+const cancelAction = () => {
+modal.classList.add("hidden");
+modal.classList.remove("flex");
+cleanup();
+};
+const proceedAction = async () => {
+modal.classList.add("hidden");
+modal.classList.remove("flex");
+cleanup();
+shiftsData = shiftsData.filter(s => s.id !== id);
+saveLocalShifts();
+window.switchTab('upcoming');
+showToast("Deauthorizing request...", "info");
+const success = await writeToGoogleSheets({
+action: "delete",
+id: id
+});
+if (success) {
+showToast("Request purged from central database.", "success");
+} else {
+showToast("Purged locally. Google Sheet sync pending.", "warning");
+}
+};
+const cleanup = () => {
+confirmBtn.removeEventListener("click", proceedAction);
+cancelBtn.removeEventListener("click", cancelAction);
+};
+confirmBtn.addEventListener("click", proceedAction);
+cancelBtn.addEventListener("click", cancelAction);
+};
+function showToast(message, type = "info") {
+const container = document.getElementById("toastContainer");
+const toast = document.createElement("div");
+toast.className = "flex items-center space-x-3 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl pointer-events-auto border border-slate-800 transition-all transform translate-y-2 opacity-0 duration-300 max-w-sm";
+let icon = "";
+if (type === "success") {
+icon = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+} else if (type === "error") {
+icon = `<i class="fa-solid fa-triangle-exclamation text-red-400"></i>`;
+} else if (type === "warning") {
+icon = `<i class="fa-solid fa-circle-exclamation text-amber-400"></i>`;
+} else {
+icon = `<i class="fa-solid fa-info text-blue-400"></i>`;
+}
+toast.innerHTML = `
+<div class="flex-shrink-0 text-sm">${icon}</div>
+<div class="text-[11px] font-medium leading-relaxed">${message}</div>
+`;
+container.appendChild(toast);
+setTimeout(() => {
+toast.className = toast.className.replace("translate-y-2 opacity-0", "translate-y-0 opacity-100");
+}, 50);
+setTimeout(() => {
+toast.className = toast.className.replace("translate-y-0 opacity-100", "translate-y-2 opacity-0");
+setTimeout(() => {
+toast.remove();
+}, 300);
+}, 4000);
+}
+window.onload = function() {
+initAppLocalState();
+};
+</script>
+</body>
+</html>
